@@ -21,7 +21,23 @@ def dt(value):
     return value.replace(tzinfo=tz) if value.tzinfo is None else value
 events = []
 now = datetime.now(timezone.utc)
+# Temporary public booking fallback. The iCloud feed wins
+# whenever it contains this booking (including changed times or cancellations).
+# Remove this entry once public-feed delivery is confirmed.
+manual_event = dict(
+    title="Winterfahrer-Treffen 2.0 – Après-Ski-Party",
+    location="Klassikstadt, Frankfurt am Main",
+    start="2027-01-24T10:00:00+01:00",
+    end="2027-01-24T17:00:00+01:00",
+    all_day=False,
+    url="",
+)
+def title_key(value):
+    return " ".join(str(value).split()).casefold()
+manual_title_seen = False
 for e in cal.walk("VEVENT"):
+    if title_key(e.get("SUMMARY", "")) == title_key(manual_event["title"]):
+        manual_title_seen = True
     if str(e.get("STATUS", "")).upper() in ("CANCELLED", "TENTATIVE"):
         continue
     if str(e.get("CLASS", "PUBLIC")).upper() != "PUBLIC":
@@ -40,6 +56,8 @@ for e in cal.walk("VEVENT"):
     if urlparse(link).scheme not in ("https", "http"):
         link = ""
     events.append(dict(title=str(e["SUMMARY"]),location=str(e.get("LOCATION","")),start=start.isoformat(),end=end.isoformat(),all_day=all_day,url=link))
+if not manual_title_seen and datetime.fromisoformat(manual_event["end"]) > now:
+    events.append(manual_event)
 events.sort(key=lambda e: datetime.fromisoformat(e["start"]))
 with open("events.json","w",encoding="utf-8") as f:
     json.dump(events,f,ensure_ascii=False,indent=2)
