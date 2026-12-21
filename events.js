@@ -11,7 +11,8 @@
     const cards=upcoming.map(e=>{
       const el=card(e.title), d=document.createElement("div");d.className="event-date";
       const start=new Date(e.start),end=new Date(e.end);
-      d.textContent=format.format(start)+(e.all_day?"":" | "+clock.format(start)+" – "+clock.format(end)+(format.format(start)!==format.format(end)?" ("+format.format(end)+")":""));
+      const dateLabel=e.night_before?format.formatRange(new Date(start.getTime()-3600000),start):format.format(start);
+      d.textContent=dateLabel+(e.all_day?"":" | "+clock.format(start)+(e.end_tbc?" (end TBC)":" – "+clock.format(end)+(format.format(start)!==format.format(end)?" ("+format.format(end)+")":"")));
       el.prepend(d);
       if(e.location){const p=document.createElement("p");p.textContent=e.location;el.append(p);}
       if(e.url){try{const u=new URL(e.url);if(["https:","http:"].includes(u.protocol)){const a=document.createElement("a");a.href=u.href;a.textContent="Event info / tickets";a.target="_blank";a.rel="noopener noreferrer";el.append(a);}}catch{}}

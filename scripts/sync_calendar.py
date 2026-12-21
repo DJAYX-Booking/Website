@@ -23,21 +23,32 @@ events = []
 now = datetime.now(timezone.utc)
 # Temporary public booking fallback. The iCloud feed wins
 # whenever it contains this booking (including changed times or cancellations).
-# Remove this entry once public-feed delivery is confirmed.
-manual_event = dict(
+# Remove each entry once public-feed delivery is confirmed.
+manual_events = [dict(
     title="Winterfahrer-Treffen 2.0 – Après-Ski-Party",
     location="Klassikstadt, Frankfurt am Main",
     start="2027-01-24T10:00:00+01:00",
     end="2027-01-24T17:00:00+01:00",
     all_day=False,
     url="",
-)
+), dict(
+    title="DJAYX B2B Tonlehrer – Housebar55",
+    location="Housebar55, Frankfurt am Main",
+    start="2026-12-23T00:00:00+01:00",
+    end="2026-12-23T03:00:00+01:00",
+    all_day=False,
+    url="",
+    end_tbc=True,
+    night_before=True,
+)]
 def title_key(value):
     return " ".join(str(value).split()).casefold()
-manual_title_seen = False
+manual_titles = {title_key(e["title"]) for e in manual_events}
+manual_titles_seen = set()
 for e in cal.walk("VEVENT"):
-    if title_key(e.get("SUMMARY", "")) == title_key(manual_event["title"]):
-        manual_title_seen = True
+    key = title_key(e.get("SUMMARY", ""))
+    if key in manual_titles:
+        manual_titles_seen.add(key)
     if str(e.get("STATUS", "")).upper() in ("CANCELLED", "TENTATIVE"):
         continue
     if str(e.get("CLASS", "PUBLIC")).upper() != "PUBLIC":
@@ -55,9 +66,16 @@ for e in cal.walk("VEVENT"):
     link = str(e.get("URL", ""))
     if urlparse(link).scheme not in ("https", "http"):
         link = ""
-    events.append(dict(title=str(e["SUMMARY"]),location=str(e.get("LOCATION","")),start=start.isoformat(),end=end.isoformat(),all_day=all_day,url=link))
-if not manual_title_seen and datetime.fromisoformat(manual_event["end"]) > now:
-    events.append(manual_event)
+    event = dict(title=str(e["SUMMARY"]),location=str(e.get("LOCATION","")),start=start.isoformat(),end=end.isoformat(),all_day=all_day,url=link)
+    description = str(e.get("DESCRIPTION", "")).casefold()
+    if "end time tbc" in description:
+        event["end_tbc"] = True
+    if "tuesday night" in description and start.astimezone(tz).hour == 0:
+        event["night_before"] = True
+    events.append(event)
+for manual_event in manual_events:
+    if title_key(manual_event["title"]) not in manual_titles_seen and datetime.fromisoformat(manual_event["end"]) > now:
+        events.append(manual_event)
 events.sort(key=lambda e: datetime.fromisoformat(e["start"]))
 with open("events.json","w",encoding="utf-8") as f:
     json.dump(events,f,ensure_ascii=False,indent=2)
