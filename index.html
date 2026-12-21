@@ -833,7 +833,66 @@ footer .management-contact a:focus-visible{
     border-radius:12px;
     background:#e9e5e0;
     margin-top:5px;
+    position:relative;
+    overflow:hidden;
+    flex-shrink:0;
 }
+#public-events .event-map-link, #public-events .event-map-tiles {
+    position:absolute;
+    inset:0;
+    display:block;
+    overflow:hidden;
+}
+#public-events .event-map-tiles img {
+    position:absolute;
+    width:256px;
+    height:256px;
+    max-width:none;
+    user-select:none;
+    pointer-events:none;
+}
+#public-events .event-map-pin {
+    position:absolute;
+    width:20px;
+    height:20px;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-100%) rotate(-45deg);
+    background:#9e1aa8;
+    border:2px solid white;
+    border-radius:50% 50% 50% 0;
+    box-shadow:0 2px 6px #0007;
+}
+#public-events .event-map-pin::after {
+    content:"";
+    position:absolute;
+    inset:5px;
+    border-radius:50%;
+    background:white;
+}
+#public-events .event-map-credit {
+    position:absolute;
+    right:0;
+    bottom:0;
+    background:#ffffffe8;
+    color:#262626;
+    padding:2px 5px;
+    font:10px/1.3 sans-serif;
+    text-decoration:underline;
+}
+#public-events .event-map-fallback {
+    display:none;
+    position:absolute;
+    inset:0;
+    align-items:center;
+    justify-content:center;
+    color:#242424;
+    font-weight:600;
+    background:#e9e5e0;
+}
+#public-events .map-unavailable .event-map-fallback {display:flex;}
+#public-events .map-unavailable .event-map-pin {display:none;}
+#public-events .event-map-link:focus-visible {outline:3px solid #e75cff;outline-offset:-3px;}
 #public-events .event-actions {
     display:flex;
     flex-wrap:wrap;
@@ -1023,7 +1082,7 @@ footer .management-contact a:focus-visible{
         <div class="card"><h3>More dates coming soon</h3></div>
     </div>
 </section>
-<script src="events.js?v=2" defer></script>
+<script src="events.js?v=3" defer></script>
 
 
 

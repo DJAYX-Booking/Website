@@ -19,21 +19,61 @@
     const [lat, lon] = e.geo;
     return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) < 85 && Math.abs(lon) <= 180 ? [lat, lon] : null;
   }
+  function directionsUrl(e, geo) {
+    return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(e.location || geo.join(","));
+  }
   function mapPreview(e, geo) {
     const [lat, lon] = geo;
-    const map = document.createElement("iframe");
-    const dx = 0.0025 / Math.max(0.35, Math.cos(lat * Math.PI / 180));
-    const dy = 0.0016;
-    const params = new URLSearchParams({
-      bbox: [Math.max(-180, lon-dx), Math.max(-85, lat-dy), Math.min(180, lon+dx), Math.min(85, lat+dy)].join(","),
-      layer:"mapnik",
-      marker: geo.join(",")
-    });
-    map.className = "event-map";
-    map.src = "https://www.openstreetmap.org/export/embed.html?" + params.toString();
-    map.title = "Map: " + (e.location || e.title);
-    map.loading = "lazy";
-    map.referrerPolicy = "no-referrer";
+    const map = document.createElement("div"); map.className = "event-map";
+    const viewport = link("", directionsUrl(e, geo), "event-map-link", true);
+    viewport.setAttribute("aria-label", "View directions to " + (e.location || e.title));
+    const tiles = document.createElement("div"); tiles.className = "event-map-tiles";
+    tiles.setAttribute("aria-hidden", "true");
+    const pin = document.createElement("span"); pin.className = "event-map-pin"; pin.setAttribute("aria-hidden", "true");
+    const fallback = document.createElement("span"); fallback.className = "event-map-fallback"; fallback.textContent = "Open in Maps";
+    viewport.append(tiles, pin, fallback);
+    map.append(viewport, link("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", "event-map-credit", true));
+    // Raster tiles: load only the visible viewport, and respect browser HTTP caching.
+    const zoom = 16, n = 2 ** zoom, size = 256;
+    const cx = (lon + 180) / 360 * n * size;
+    const cy = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n * size;
+    const tileCache = new Map();
+    let shown = false, previousSize = "";
+    function draw() {
+      if (!shown) return;
+      const w = viewport.clientWidth, h = viewport.clientHeight;
+      if (!w || !h || previousSize === w + "x" + h) return;
+      previousSize = w + "x" + h;
+      const left = cx - w/2, top = cy - h/2;
+      const visible = [];
+      for (let x = Math.floor(left / size); x <= Math.floor((left + w - 1) / size); x++) {
+        for (let y = Math.floor(top / size); y <= Math.floor((top + h - 1) / size); y++) {
+          if (y < 0 || y >= n) continue;
+          const tileX = ((x % n) + n) % n, key = x + ":" + y;
+          let img = tileCache.get(key);
+          if (!img) {
+            img = document.createElement("img"); img.alt = ""; img.decoding = "async";
+            img.width = size; img.height = size;
+            img.referrerPolicy = "strict-origin-when-cross-origin";
+            img.addEventListener("error", () => { if (img.isConnected) map.classList.add("map-unavailable"); });
+            img.src = "https://tile.openstreetmap.org/" + zoom + "/" + tileX + "/" + y + ".png";
+            tileCache.set(key,img);
+          }
+          img.style.left = (x*size-left) + "px"; img.style.top = (y*size-top) + "px";
+          visible.push(img);
+        }
+      }
+      tiles.replaceChildren(...visible);
+    }
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          shown = true; draw(); observer.disconnect();
+        }
+      });
+      observer.observe(map);
+    } else { shown = true; requestAnimationFrame(draw); }
+    if ("ResizeObserver" in window) new ResizeObserver(draw).observe(viewport);
     return map;
   }
   fetch("events.json", {cache:"no-cache"}).then(r => {
@@ -65,7 +105,7 @@
       }
       if (e.location || geo) {
         const destination = e.location || geo.join(",");
-        const directions = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination);
+        const directions = directionsUrl(e, geo);
         const a = link("Get directions", directions, "event-action event-action-secondary", true);
         a.setAttribute("aria-label", "Get directions to " + destination);
         actions.append(a);
