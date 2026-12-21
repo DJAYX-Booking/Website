@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 from urllib.request import urlopen
 from urllib.parse import urlparse
 from icalendar import Calendar
+from public_event_assets import calendar_geo, export_assets
 
 tz = ZoneInfo("Europe/Berlin")
 url = os.environ["PUBLIC_CALENDAR_URL"].replace("webcal://", "https://", 1)
@@ -67,6 +68,9 @@ for e in cal.walk("VEVENT"):
     if urlparse(link).scheme not in ("https", "http"):
         link = ""
     event = dict(title=str(e["SUMMARY"]),location=str(e.get("LOCATION","")),start=start.isoformat(),end=end.isoformat(),all_day=all_day,url=link)
+    point = calendar_geo(e)
+    if point:
+        event["geo"] = point
     description = str(e.get("DESCRIPTION", "")).casefold()
     if "end time tbc" in description:
         event["end_tbc"] = True
@@ -77,6 +81,7 @@ for manual_event in manual_events:
     if title_key(manual_event["title"]) not in manual_titles_seen and datetime.fromisoformat(manual_event["end"]) > now:
         events.append(manual_event)
 events.sort(key=lambda e: datetime.fromisoformat(e["start"]))
+export_assets(events)
 with open("events.json","w",encoding="utf-8") as f:
     json.dump(events,f,ensure_ascii=False,indent=2)
     f.write("\n")

@@ -1,20 +1,30 @@
 [
   {
     "title": "DJAYX B2B Tonlehrer – Housebar55",
-    "location": "Housebar55, Frankfurt am Main",
+    "location": "Housebar55, Elbestraße 55, 60329 Frankfurt am Main, Germany",
     "start": "2026-12-23T00:00:00+01:00",
     "end": "2026-12-23T03:00:00+01:00",
     "all_day": false,
     "url": "",
     "end_tbc": true,
-    "night_before": true
+    "night_before": true,
+    "geo": [
+      50.1101,
+      8.66603
+    ],
+    "calendar_url": "calendar/event-d2a94d85081d487deaf6.ics"
   },
   {
     "title": "Winterfahrer-Treffen 2.0 – Après-Ski-Party",
-    "location": "Klassikstadt, Frankfurt am Main",
+    "location": "Klassikstadt, Orber Straße 4a, 60386 Frankfurt am Main, Germany",
     "start": "2027-01-24T10:00:00+01:00",
     "end": "2027-01-24T17:00:00+01:00",
     "all_day": false,
-    "url": ""
+    "url": "",
+    "geo": [
+      50.131503,
+      8.755509
+    ],
+    "calendar_url": "calendar/event-ee90f7c3502100b76789.ics"
   }
 ]

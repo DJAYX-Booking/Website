@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//DJAYX//Public Events//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:d2a94d85081d487deaf6@djayx-booking.com
+DTSTAMP:20261221T143345Z
+DTSTART:20261222T230000Z
+SUMMARY:DJAYX B2B Tonlehrer – Housebar55
+LOCATION:Housebar55\, Elbestraße 55\, 60329 Frankfurt am Main\, Germany
+GEO:50.1101;8.66603
+DESCRIPTION:End time to be confirmed.
+URL:https://djayx-booking.com/#events
+END:VEVENT
+END:VCALENDAR

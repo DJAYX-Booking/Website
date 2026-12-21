@@ -807,6 +807,62 @@ footer .management-contact a:focus-visible{
 .legal-links a:hover {
     color: #E75CFF;
 }
+
+/* Public event cards */
+#public-events {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr));
+    align-items:stretch;
+    max-width:1100px;
+    margin-inline:auto;
+}
+#public-events .event-card {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    gap:10px;
+    padding:clamp(18px,3vw,30px);
+}
+#public-events .event-card:hover {transform:none;}
+#public-events .event-date {margin-bottom:0;font-size:.92rem;color:#c5b9c9;}
+#public-events .event-card h3 {line-height:1.35;}
+#public-events .event-location {color:#bcbcbc;line-height:1.5;font-size:.92rem;overflow-wrap:anywhere;}
+#public-events .event-map {
+    width:100%;
+    height:clamp(170px,24vw,220px);
+    border:1px solid #343037;
+    border-radius:12px;
+    background:#e9e5e0;
+    margin-top:5px;
+}
+#public-events .event-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    padding-top:7px;
+    margin-top:auto;
+}
+#public-events .event-action {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    flex:1 1 125px;
+    min-height:46px;
+    border:1px solid #e75cff;
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:.86rem;
+    font-weight:600;
+    text-decoration:none;
+    transition:background .2s,color .2s;
+}
+#public-events .event-action-primary {background:#e75cff;color:#151515;}
+#public-events .event-action-secondary {background:none;color:#f0d7fa;}
+#public-events .event-action-primary:hover {background:#f29aff;}
+#public-events .event-action-secondary:hover {background:#e75cff;color:#151515;}
+#public-events .event-action:focus-visible {outline:2px solid white;outline-offset:3px;}
+#public-events .event-tickets {color:#e75cff;font-size:.9rem;margin-top:3px;}
+
 </style>
 </head>
 <body>
@@ -967,7 +1023,7 @@ footer .management-contact a:focus-visible{
         <div class="card"><h3>More dates coming soon</h3></div>
     </div>
 </section>
-<script src="events.js" defer></script>
+<script src="events.js?v=2" defer></script>
 
 
 
