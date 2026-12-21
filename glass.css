@@ -1,0 +1,184 @@
+/* DJAYX — glass material system.
+   The dark, violet palette stays distinct from platform-specific UI. */
+
+:root {
+    --glass-accent:#e75cff;
+    --glass-ink:#f8f2fa;
+    --glass-muted:#d1c5d6;
+}
+#events {
+    isolation:isolate;
+    overflow:hidden;
+    background:
+        radial-gradient(ellipse at 9% 62%,rgba(128,38,172,.08),transparent 47%),
+        radial-gradient(ellipse at 80% 47%,rgba(95,46,170,.10),transparent 45%),
+        #0a0a0a;
+}
+#events::before {
+    content:"";
+    position:absolute;
+    inset:12% 1% 4%;
+    z-index:-1;
+    pointer-events:none;
+    background:
+        radial-gradient(ellipse at 28% 42%,rgba(187,66,235,.25),transparent 46%),
+        radial-gradient(ellipse at 72% 54%,rgba(97,75,220,.19),transparent 48%),
+        radial-gradient(ellipse at 55% 83%,rgba(227,92,255,.10),transparent 40%);
+    filter:blur(34px);
+    opacity:.86;
+    animation:glass-ambient 19s ease-in-out infinite alternate;
+}
+@keyframes glass-ambient {
+    from { transform:translate3d(-1.5%,0,0) scale(.99); opacity:.72; }
+    to { transform:translate3d(1.5%,-1%,0) scale(1.035); opacity:.98; }
+}
+
+/* Shared surface; strongest glass treatment goes to the event cards. */
+:is(#music,#highlights,#stats) .card,
+#public-events .card {
+    position:relative;
+    isolation:isolate;
+    border:1px solid rgba(241,226,255,.16);
+    border-radius:22px;
+    background-color:rgba(25,21,30,.82);
+    background-image:
+        radial-gradient(ellipse at var(--glass-x, 16%) var(--glass-y, 0%),
+            rgba(255,240,255,.12), transparent 65%),
+        linear-gradient(148deg,rgba(233,211,255,.07),rgba(255,255,255,.018) 45%,rgba(181,94,222,.055));
+    box-shadow:
+        0 14px 38px rgba(0,0,0,.24),
+        inset 0 1px 0 rgba(255,255,255,.19),
+        inset 0 -1px 0 rgba(255,255,255,.04);
+    transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s,border-color .32s;
+}
+:is(#music,#highlights,#stats) .card::before,
+#public-events .card::before {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    left:10%;
+    right:10%;
+    top:0;
+    height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,247,255,.6) 25%,rgba(228,141,255,.32) 60%,transparent);
+    opacity:.8;
+}
+#music .release-card img {border-radius:15px;}
+#public-events {
+    gap:clamp(16px,2.4vw,27px);
+}
+#public-events .event-card {
+    border-radius:29px;
+    background-color:rgba(26,19,32,.59);
+    background-image:
+        radial-gradient(600px 430px at var(--glass-x, 21%) var(--glass-y, 0%),
+            rgba(255,235,255,.175),rgba(222,144,255,.055) 44%,transparent 73%),
+        linear-gradient(142deg,rgba(234,216,255,.105),rgba(30,18,42,.06) 46%,rgba(197,102,255,.085));
+    border-color:rgba(242,222,255,.24);
+    box-shadow:
+        0 22px 65px rgba(0,0,0,.44),
+        inset 0 1px 0 rgba(255,255,255,.32),
+        inset 0 -1px 0 rgba(201,119,255,.10),
+        0 0 0 1px rgba(255,255,255,.017);
+    gap:11px;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+    #public-events .event-card {
+        -webkit-backdrop-filter:blur(24px) saturate(135%);
+        backdrop-filter:blur(24px) saturate(135%);
+    }
+}
+#events .section-title {
+    text-shadow:0 0 35px rgba(231,92,255,.16);
+}
+#public-events .event-date {
+    color:#e4c9e8;
+    font-size:.84rem;
+    font-weight:600;
+    letter-spacing:.025em;
+}
+#public-events .event-card h3 {
+    color:var(--glass-ink);
+    font-size:clamp(1rem,1.36vw,1.2rem);
+    font-weight:800;
+    line-height:1.32;
+}
+#public-events .event-location {
+    color:var(--glass-muted);
+    font-size:.9rem;
+    line-height:1.48;
+}
+#public-events .event-map {
+    border-radius:19px;
+    border-color:rgba(255,255,255,.27);
+    box-shadow:0 9px 24px rgba(0,0,0,.24),0 0 0 3px rgba(255,255,255,.033);
+    margin-top:3px;
+}
+#public-events .event-actions {gap:10px;padding-top:10px;}
+#public-events .event-action {
+    border-radius:14px;
+    min-height:47px;
+    border-color:rgba(246,219,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+    transition:background .22s,color .22s,box-shadow .22s,transform .22s;
+}
+#public-events .event-action-primary {
+    color:#1e1022;
+    border-color:rgba(253,226,255,.55);
+    background:linear-gradient(155deg,#f3b4ff 0%,#e674ff 41%,#cf4ff2 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 18px rgba(206,66,246,.23);
+}
+#public-events .event-action-secondary {
+    color:#f9eaff;
+    background:linear-gradient(155deg,rgba(255,240,255,.12),rgba(216,166,255,.04));
+}
+#public-events .event-action-primary:hover {
+    background:linear-gradient(155deg,#f8caff,#ef8cff 52%,#de6af5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 22px rgba(206,66,246,.32);
+}
+#public-events .event-action-secondary:hover {
+    color:white;
+    background:linear-gradient(155deg,rgba(233,153,255,.23),rgba(207,96,241,.13));
+}
+#public-events .event-action:active {transform:scale(.985);}
+#public-events .event-action:focus-visible {
+    outline:2px solid #fff;
+    outline-offset:3px;
+}
+@media (min-width:769px) {
+    #public-events .event-location {min-height:2.96em;}
+}
+@media (hover:hover) and (pointer:fine) {
+    :is(#music,#highlights,#stats) .card:hover {
+        transform:translateY(-4px);
+        border-color:rgba(241,226,255,.3);
+        box-shadow:0 18px 46px rgba(0,0,0,.32),0 0 24px rgba(191,85,242,.12),inset 0 1px 0 rgba(255,255,255,.24);
+    }
+    #public-events .event-card:hover {
+        transform:translateY(-3px);
+        border-color:rgba(241,214,255,.42);
+        box-shadow:0 25px 70px rgba(0,0,0,.44),0 0 28px rgba(210,119,255,.13),inset 0 1px 0 rgba(255,255,255,.39);
+    }
+}
+@media (max-width:768px) {
+    #events::before {animation:none;filter:blur(25px);opacity:.73;}
+    #public-events .event-card {border-radius:24px;text-align:left;}
+    #public-events .event-card:hover {transform:none;}
+    #public-events .event-map {border-radius:15px;}
+    #public-events .event-action {min-height:46px;}
+    #music .card {border-radius:16px;}
+    #music .release-card img {border-radius:10px;}
+}
+@media (prefers-reduced-motion:reduce) {
+    #events::before {animation:none;}
+    :is(#music,#highlights,#stats) .card,
+    #public-events .card,
+    #public-events .event-action {
+        transition:none;
+    }
+    :is(#music,#highlights,#stats) .card:hover,
+    #public-events .event-card:hover,
+    #public-events .event-action:active {transform:none;}
+    #music .release-card img {transition:none;}
+    #music .release-card:hover img {transform:none;}
+}
