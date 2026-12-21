@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "title": "DJAYX B2B Tonlehrer – Housebar55",
+    "location": "Housebar55, Frankfurt am Main",
+    "start": "2026-12-23T00:00:00+01:00",
+    "end": "2026-12-23T03:00:00+01:00",
+    "all_day": false,
+    "url": "",
+    "end_tbc": true,
+    "night_before": true
+  },
+  {
+    "title": "Winterfahrer-Treffen 2.0 – Après-Ski-Party",
+    "location": "Klassikstadt, Frankfurt am Main",
+    "start": "2027-01-24T10:00:00+01:00",
+    "end": "2027-01-24T17:00:00+01:00",
+    "all_day": false,
+    "url": ""
+  }
+]
